@@ -1,0 +1,282 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
+  .sr { background:#0d1117; border-radius:20px; padding:24px 16px 20px; font-family:'Plus Jakarta Sans',sans-serif; text-align:center; }
+  .title { font-size:20px; font-weight:800; color:#f0f6fc; margin-bottom:3px; }
+  .title span { color:#f97316; }
+  .sub { font-size:12px; color:#8b949e; margin-bottom:12px; }
+  .legend-row { display:flex; justify-content:center; gap:28px; margin-top:14px; }
+  .leg { display:flex; align-items:center; gap:8px; font-size:12px; font-weight:600; }
+  @keyframes gp { 0%,100%{opacity:.5} 50%{opacity:.15} }
+  .gp { animation: gp 2.5s ease-in-out infinite; }
+</style>
+
+<div class="sr">
+  <div class="title">Our Important <span>Cities</span> & Branches</div>
+  <div class="sub">Inner ring — home cities &nbsp;·&nbsp; Outer ring — service branches</div>
+
+  <canvas id="c" style="width:100%;max-width:540px;display:block;margin:0 auto;border-radius:16px;"></canvas>
+
+  <div class="legend-row">
+    <div class="leg">
+      <svg width="38" height="22" viewBox="0 0 76 44">
+        <rect x="0" y="8" width="60" height="28" rx="5" fill="#c2410c"/>
+        <rect x="44" y="0" width="22" height="22" rx="4" fill="#ea580c"/>
+        <rect x="46" y="2" width="18" height="16" rx="2" fill="#fed7aa" opacity="0.8"/>
+        <rect x="60" y="22" width="16" height="14" rx="2" fill="#9a3412"/>
+        <circle cx="12" cy="40" r="8" fill="#111" stroke="#fdba74" stroke-width="2"/>
+        <circle cx="12" cy="40" r="3"  fill="#fdba74"/>
+        <circle cx="52" cy="40" r="8" fill="#111" stroke="#fdba74" stroke-width="2"/>
+        <circle cx="52" cy="40" r="3"  fill="#fdba74"/>
+      </svg>
+      <span style="color:#fb923c">Home Cities</span>
+    </div>
+    <div class="leg">
+      <svg width="34" height="20" viewBox="0 0 68 40">
+        <rect x="0" y="6" width="52" height="26" rx="4" fill="#1d4ed8"/>
+        <rect x="38" y="0" width="20" height="20" rx="3" fill="#2563eb"/>
+        <rect x="40" y="2" width="16" height="14" rx="2" fill="#bfdbfe" opacity="0.75"/>
+        <rect x="52" y="20" width="16" height="12" rx="2" fill="#1e40af"/>
+        <circle cx="10" cy="36" r="7" fill="#111" stroke="#60a5fa" stroke-width="2"/>
+        <circle cx="10" cy="36" r="2.5" fill="#60a5fa"/>
+        <circle cx="46" cy="36" r="7" fill="#111" stroke="#60a5fa" stroke-width="2"/>
+        <circle cx="46" cy="36" r="2.5" fill="#60a5fa"/>
+      </svg>
+      <span style="color:#60a5fa">Service Branches</span>
+    </div>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('c');
+const dpr = window.devicePixelRatio || 1;
+const SIZE = 540;
+canvas.width  = SIZE * dpr;
+canvas.height = SIZE * dpr;
+const ctx = canvas.getContext('2d');
+ctx.scale(dpr, dpr);
+
+const CX = SIZE / 2, CY = SIZE / 2;
+const OR = 195, IR = 110;
+
+const branches = ['Hyderabad','Siddipet','Karimnagar','Bhupalpally','Mahabubabad','Jangaon','Khammam','Suryapet'];
+const cities   = ['Kazipet','Hanamkonda','Warangal'];
+const oAngles  = branches.map((_,i) => -90 + i*45);
+const iAngles  = [90, 210, 330];
+
+let outerDeg = 0, innerDeg = 0;
+
+function rad(d){ return d * Math.PI / 180; }
+
+function drawRoad(r, color, dash){
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(CX, CY, r, 0, Math.PI*2);
+  ctx.strokeStyle = '#1a2535';
+  ctx.lineWidth = 36;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(CX, CY, r, 0, Math.PI*2);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(CX, CY, r, 0, Math.PI*2);
+  ctx.setLineDash(dash);
+  ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.restore();
+}
+
+function drawOrangeTruck(x, y){
+  ctx.save();
+  ctx.translate(x, y);
+  const W=56, H=26, cabW=18, cabH=20;
+  const bx=-W/2, by=-H/2;
+
+  ctx.shadowColor='rgba(249,115,22,0.6)';
+  ctx.shadowBlur=14;
+
+  ctx.fillStyle='#c2410c';
+  ctx.beginPath();
+  ctx.roundRect(bx, by, W, H, 5);
+  ctx.fill();
+
+  ctx.shadowBlur=0;
+  ctx.fillStyle='#ea580c';
+  ctx.beginPath();
+  ctx.roundRect(bx+W-cabW, by-4, cabW, cabH, 4);
+  ctx.fill();
+
+  ctx.fillStyle='rgba(254,215,170,0.8)';
+  ctx.beginPath();
+  ctx.roundRect(bx+W-cabW+2, by-2, cabW-4, cabH-8, 2);
+  ctx.fill();
+
+  ctx.fillStyle='rgba(154,52,18,0.7)';
+  ctx.beginPath();
+  ctx.roundRect(bx+2, by+4, W-cabW-4, H-10, 2);
+  ctx.fill();
+
+  ctx.fillStyle='rgba(254,215,170,0.25)';
+  ctx.beginPath();
+  ctx.roundRect(bx+4, by+6, 14, 6, 1);
+  ctx.fill();
+
+  [[bx+9, by+H+2],[bx+W-12, by+H+2]].forEach(([wx,wy])=>{
+    ctx.beginPath();
+    ctx.arc(wx, wy, 8, 0, Math.PI*2);
+    ctx.fillStyle='#111827';
+    ctx.fill();
+    ctx.strokeStyle='#fdba74';
+    ctx.lineWidth=2;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(wx, wy, 3, 0, Math.PI*2);
+    ctx.fillStyle='#fdba74';
+    ctx.fill();
+  });
+
+  ctx.restore();
+}
+
+function drawBlueTruck(x, y){
+  ctx.save();
+  ctx.translate(x, y);
+  const W=48, H=22, cabW=16, cabH=18;
+  const bx=-W/2, by=-H/2;
+
+  ctx.shadowColor='rgba(59,130,246,0.6)';
+  ctx.shadowBlur=12;
+
+  ctx.fillStyle='#1d4ed8';
+  ctx.beginPath();
+  ctx.roundRect(bx, by, W, H, 4);
+  ctx.fill();
+
+  ctx.shadowBlur=0;
+  ctx.fillStyle='#2563eb';
+  ctx.beginPath();
+  ctx.roundRect(bx+W-cabW, by-4, cabW, cabH, 3);
+  ctx.fill();
+
+  ctx.fillStyle='rgba(191,219,254,0.75)';
+  ctx.beginPath();
+  ctx.roundRect(bx+W-cabW+2, by-2, cabW-4, cabH-8, 2);
+  ctx.fill();
+
+  ctx.fillStyle='rgba(30,64,175,0.7)';
+  ctx.beginPath();
+  ctx.roundRect(bx+2, by+3, W-cabW-4, H-8, 2);
+  ctx.fill();
+
+  [[bx+8, by+H+1],[bx+W-11, by+H+1]].forEach(([wx,wy])=>{
+    ctx.beginPath();
+    ctx.arc(wx, wy, 7, 0, Math.PI*2);
+    ctx.fillStyle='#111827';
+    ctx.fill();
+    ctx.strokeStyle='#60a5fa';
+    ctx.lineWidth=2;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(wx, wy, 2.5, 0, Math.PI*2);
+    ctx.fillStyle='#60a5fa';
+    ctx.fill();
+  });
+
+  ctx.restore();
+}
+
+function drawLabel(x, y, text, color, above){
+  ctx.save();
+  ctx.font = 'bold 12px Plus Jakarta Sans, sans-serif';
+  ctx.fillStyle = color;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const offset = above ? -38 : 38;
+  ctx.fillText(text, x, y + offset);
+  ctx.restore();
+}
+
+function frame(){
+  ctx.clearRect(0,0,SIZE,SIZE);
+
+  ctx.save();
+  const rg = ctx.createRadialGradient(CX,CY,0,CX,CY,220);
+  rg.addColorStop(0,'rgba(59,130,246,0.06)');
+  rg.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=rg;
+  ctx.fillRect(0,0,SIZE,SIZE);
+  ctx.restore();
+
+  ctx.save();
+  const cg = ctx.createRadialGradient(CX,CY,0,CX,CY,95);
+  cg.addColorStop(0,'rgba(249,115,22,0.22)');
+  cg.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=cg;
+  ctx.fillRect(0,0,SIZE,SIZE);
+  ctx.restore();
+
+  drawRoad(OR,'rgba(59,130,246,0.65)',[14,12]);
+  drawRoad(IR,'rgba(249,115,22,0.65)',[10,10]);
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(CX,CY,26,0,Math.PI*2);
+  ctx.fillStyle='rgba(249,115,22,0.14)';
+  ctx.fill();
+  ctx.strokeStyle='rgba(249,115,22,0.35)';
+  ctx.lineWidth=1.5;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(CX,CY,9,0,Math.PI*2);
+  ctx.fillStyle='#f97316';
+  ctx.shadowColor='rgba(249,115,22,0.8)';
+  ctx.shadowBlur=16;
+  ctx.fill();
+  ctx.restore();
+
+  outerDeg += 0.04;
+  innerDeg -= 0.06;
+
+  branches.forEach((name, i) => {
+    const a = rad(oAngles[i] + outerDeg);
+    const x = CX + OR * Math.cos(a);
+    const y = CY + OR * Math.sin(a);
+    drawBlueTruck(x, y);
+    const above = y < CY;
+    drawLabel(x, y, name, '#93c5fd', above);
+  });
+
+  cities.forEach((name, i) => {
+    const a = rad(iAngles[i] + innerDeg);
+    const x = CX + IR * Math.cos(a);
+    const y = CY + IR * Math.sin(a);
+    drawOrangeTruck(x, y);
+    const above = y < CY;
+    drawLabel(x, y, name, '#fed7aa', above);
+  });
+
+  requestAnimationFrame(frame);
+}
+
+if (!ctx.roundRect) {
+  CanvasRenderingContext2D.prototype.roundRect = function(x,y,w,h,r){
+    this.beginPath();
+    this.moveTo(x+r,y);
+    this.lineTo(x+w-r,y);
+    this.quadraticCurveTo(x+w,y,x+w,y+r);
+    this.lineTo(x+w,y+h-r);
+    this.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+    this.lineTo(x+r,y+h);
+    this.quadraticCurveTo(x,y+h,x,y+h-r);
+    this.lineTo(x,y+r);
+    this.quadraticCurveTo(x,y,x+r,y);
+    this.closePath();
+  };
+}
+
+frame();
+</script>
